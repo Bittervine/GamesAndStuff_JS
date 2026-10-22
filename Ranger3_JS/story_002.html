@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ranger 3 REV 007 - The Measure of a Winter</title>
+    <style>
+        :root {
+            --ink: #182019;
+            --moss: #2e4a36;
+            --oak: #5a3c24;
+            --oak-dark: #3f2818;
+            --card: #f8f4ea;
+            --edge: #c7b79d;
+            --muted: #566056;
+            --danger: #701f1f;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--ink);
+            font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+            background:
+                radial-gradient(circle at 20% 16%, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0) 34%),
+                radial-gradient(circle at 84% 12%, rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0) 30%),
+                linear-gradient(155deg, #d8c7a7, #9eb296 72%, #879b7d);
+        }
+
+        .page-shell {
+            width: min(1510px, calc(100% - 28px));
+            margin: 0 auto;
+            padding: 20px 0 34px;
+        }
+
+        .app-shell {
+            width: min(1020px, 100%);
+            margin: 0 auto;
+        }
+
+        .map-panel {
+            display: none;
+        }
+
+        .hero-panel,
+        .panel {
+            border: 1px solid var(--edge);
+            border-radius: 14px;
+            background: linear-gradient(160deg, rgba(248, 244, 234, 0.97), rgba(241, 232, 214, 0.94));
+            box-shadow: 0 10px 22px rgba(21, 24, 18, 0.14);
+        }
+
+        .hero-panel {
+            padding: 14px 16px;
+            margin-bottom: 14px;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4 {
+            font-family: "Trebuchet MS", "Gill Sans", "Segoe UI", sans-serif;
+        }
+
+        .hero-panel h1 {
+            margin: 0;
+            font-size: clamp(1.45rem, 3vw, 2.05rem);
+        }
+
+        .hero-panel p {
+            margin: 6px 0 0;
+            color: var(--muted);
+        }
+
+        .panel {
+            padding: 14px;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .toolbar-left {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        button,
+        .toolbar a {
+            border: 1px solid var(--oak);
+            border-radius: 9px;
+            background: linear-gradient(165deg, #745336, #573a23);
+            color: #fcfaf3;
+            font: inherit;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .toolbar button,
+        .toolbar a,
+        .fail-actions button,
+        .ending-actions button {
+            padding: 8px 11px;
+        }
+
+        button:hover,
+        button:focus-visible,
+        .toolbar a:hover,
+        .toolbar a:focus-visible {
+            filter: brightness(1.08);
+        }
+
+        .status-line {
+            color: var(--muted);
+            font-size: 0.95rem;
+            text-align: right;
+        }
+
+        .turn-card {
+            border: 1px solid var(--edge);
+            border-radius: 12px;
+            padding: 14px;
+            background: rgba(255, 255, 255, 0.76);
+        }
+
+        .turn-card h2 {
+            margin: 0;
+            font-size: clamp(1.25rem, 3vw, 1.6rem);
+        }
+
+        .scene-kicker {
+            margin: 5px 0 11px;
+            color: var(--muted);
+            font-size: 0.94rem;
+        }
+
+        .narrative p {
+            margin: 0 0 10px;
+            line-height: 1.52;
+        }
+
+        .narrative p:last-child {
+            margin-bottom: 0;
+        }
+
+        .turn-card hr {
+            border: 0;
+            border-top: 1px solid #d5c6ad;
+            margin: 13px 0;
+        }
+
+        .option-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: grid;
+            gap: 9px;
+        }
+
+        .option-btn {
+            width: 100%;
+            text-align: left;
+            padding: 10px 11px;
+            line-height: 1.38;
+        }
+
+        .fail-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: grid;
+            place-items: center;
+            padding: 14px;
+            background: rgba(20, 14, 12, 0.68);
+        }
+
+        .fail-overlay.hidden {
+            display: none;
+        }
+
+        .fail-dialog {
+            width: min(650px, 100%);
+            border: 1px solid #6b4545;
+            border-radius: 12px;
+            padding: 15px;
+            background: linear-gradient(160deg, #faece8, #efd9d2);
+            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.34);
+        }
+
+        .fail-dialog h3 {
+            margin: 0 0 8px;
+            color: var(--danger);
+        }
+
+        .fail-dialog p {
+            margin: 0;
+            line-height: 1.48;
+        }
+
+        .fail-actions,
+        .ending-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 13px;
+        }
+
+        .ending {
+            border-top: 3px solid var(--moss);
+        }
+
+        .ending h3 {
+            margin: 0 0 8px;
+        }
+
+        .ending p {
+            line-height: 1.5;
+        }
+
+        .quiet-note {
+            color: var(--muted);
+            font-size: 0.91rem;
+        }
+
+        @media (min-width: 1450px) {
+            .page-shell {
+                display: grid;
+                grid-template-columns: minmax(0, 1020px) minmax(360px, 460px);
+                gap: 18px;
+                align-items: start;
+                justify-content: center;
+            }
+
+            .app-shell {
+                width: 100%;
+                margin: 0;
+            }
+
+            .map-panel {
+                display: block;
+                position: sticky;
+                top: 20px;
+                overflow: hidden;
+                border: 1px solid var(--edge);
+                border-radius: 14px;
+                padding: 10px;
+                background: linear-gradient(160deg, rgba(248, 244, 234, 0.97), rgba(241, 232, 214, 0.94));
+                box-shadow: 0 10px 22px rgba(21, 24, 18, 0.14);
+            }
+
+            .map-frame {
+                position: relative;
+                overflow: hidden;
+                border: 1px solid #aa987c;
+                border-radius: 9px;
+                background: #d9c69f;
+            }
+
+            .map-frame a {
+                display: block;
+            }
+
+            .map-frame img {
+                display: block;
+                width: 100%;
+                height: auto;
+            }
+
+            .map-caption {
+                margin: 8px 2px 1px;
+                color: var(--muted);
+                font-size: 0.88rem;
+                line-height: 1.35;
+                text-align: center;
+            }
+
+            .map-caption a {
+                color: var(--oak-dark);
+            }
+        }
+
+        @media (max-width: 700px) {
+            .toolbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .status-line {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-shell">
+    <main class="app-shell">
+        <header class="hero-panel">
+            <h1>Ranger 3 · The Measure of a Winter</h1>
+            <p>In service of Duke Aldric, with Thorne carrying you wherever Brackenwald's roads give out.</p>
+        </header>
+
+        <section class="panel">
+            <div class="toolbar">
+                <div class="toolbar-left">
+                    <a href="index.html">Story Index</a>
+                    <button id="restartBtn" type="button">Restart Story</button>
+                </div>
+                <div id="statusLine" class="status-line"></div>
+            </div>
+
+            <article id="storyCard" class="turn-card" aria-live="polite"></article>
+        </section>
+    </main>
+
+        <aside class="map-panel" aria-label="Map of the Ranger lands">
+            <div class="map-frame">
+                <a href="RangersQuest3-Map.png" target="_blank" rel="noopener" title="Open the full-size map">
+                    <img src="RangersQuest3-Map.png" alt="Map of the Lands of Rangers Quest III, including Brackenwald and the surrounding regions">
+                </a>
+            </div>
+            <p class="map-caption">The Lands of Rangers Quest III · <a href="RangersQuest3-Map.png" target="_blank" rel="noopener">open full-size map</a></p>
+        </aside>
+    </div>
+
+    <aside id="failOverlay" class="fail-overlay hidden" aria-hidden="true">
+        <div class="fail-dialog" role="dialog" aria-modal="true" aria-labelledby="failTitle">
+            <h3 id="failTitle"></h3>
+            <p id="failText"></p>
+            <div class="fail-actions">
+                <button id="undoFailBtn" type="button">Undo Choice</button>
+                <button id="acceptFailBtn" type="button">Accept Fate</button>
+            </div>
+        </div>
+    </aside>
+
+    <script>
+        "use strict";
+
+        // Playable scenario, not campaign history until played or explicitly declared canon.
+        // Tabby roll: 2/5 - absent.
+        // Hidden truth: Hask ordered a removable collar that enlarges the rent bushel by
+        // one eighth. He sells the unrecorded excess to pay an unauthorized granary repair.
+        // Iona took three sacks back, but cannot prove which grain belongs to her.
+        // Len witnessed the collar's use; Ada's order and pattern independently support him.
+        // Scene factories are read-only, so revisiting after Undo never repeats an effect.
+        const STORY_INFO = {
+            number: 2,
+            title: "The Measure of a Winter",
+            length: "Medium",
+            estimatedMinutes: 20,
+            description: "Missing grain, a disputed rent, and a village whose winter depends on what an honest measure holds."
+        };
+
+        const storyCard = document.getElementById("storyCard");
+        const statusLine = document.getElementById("statusLine");
+        const restartBtn = document.getElementById("restartBtn");
+        const failOverlay = document.getElementById("failOverlay");
+        const failTitle = document.getElementById("failTitle");
+        const failText = document.getElementById("failText");
+        const undoFailBtn = document.getElementById("undoFailBtn");
+        const acceptFailBtn = document.getElementById("acceptFailBtn");
+        let state, currentScene, sceneNumber, pendingFailure, choiceSnapshot;
+
+        function freshState() {
+            return {
+                visited: [], calm: false, surety: false, tallyCopy: false,
+                lenTrust: false, lenStatement: false, adaTrust: false,
+                vesselTest: false, badTest: false, patternCopy: false,
+                orderCopy: false, roofKnown: false, repairReceipt: false,
+                bailiffTrust: false, confession: false, vesselHeld: false,
+                surplusHeld: false, seedHeld: false, publicProof: false,
+                hearing: "", seedDecision: "", cartRoute: ""
+            };
+        }
+
+        function paragraph(text) { return `<p>${text}</p>`; }
+        function choice(label, action) { return { label, action }; }
+        function scene(title, kicker, narrative, choices) { return { title, kicker, narrative, choices }; }
+        function go(id) {
+            currentScene = id;
+            sceneNumber += 1;
+            renderScene();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+        function investigate(route) {
+            state.visited.push(route);
+            go({ people: "yard", craft: "workshop", office: "roof" }[route]);
+        }
+        function restartStory() {
+            state = freshState();
+            currentScene = "arrival";
+            sceneNumber = 1;
+            pendingFailure = null;
+            choiceSnapshot = null;
+            closeFailure();
+            renderScene();
+        }
+        function fail(title, text) {
+            pendingFailure = { title, text, snapshot: choiceSnapshot };
+            failTitle.textContent = title;
+            failText.textContent = text;
+            failOverlay.classList.remove("hidden");
+            failOverlay.setAttribute("aria-hidden", "false");
+            document.querySelector(".page-shell").inert = true;
+            undoFailBtn.focus();
+        }
+        function closeFailure() {
+            failOverlay.classList.add("hidden");
+            failOverlay.setAttribute("aria-hidden", "true");
+            document.querySelector(".page-shell").inert = false;
+        }
+        function ending(title, paragraphs) {
+            statusLine.textContent = "Story complete";
+            storyCard.innerHTML = `
+                <div class="ending">
+                    <h3 tabindex="-1">${title}</h3>
+                    ${paragraphs.map(paragraph).join("")}
+                    <div class="ending-actions">
+                        <button type="button" data-ending-action="restart">Play Again</button>
+                        <a href="index.html" style="display:inline-block;border:1px solid var(--oak);border-radius:9px;background:linear-gradient(165deg,#745336,#573a23);color:#fcfaf3;padding:8px 11px;text-decoration:none;">Story Index</a>
+                    </div>
+                </div>`;
+            storyCard.querySelector('[data-ending-action="restart"]').addEventListener("click", restartStory);
+            storyCard.querySelector("h3").focus({ preventScroll: true });
+        }
+        function proven() {
+            return state.publicProof || state.vesselTest || state.confession ||
+                (state.patternCopy && state.lenStatement) ||
+                (state.orderCopy && state.repairReceipt);
+        }
+
+        const scenes = {
+            arrival() {
+                return scene("Three Sacks Short", "A little south of Greenvale · Late harvest", [
+                    "A woman sits on three grain sacks in the road and refuses to move. Behind her, twelve loaded carts wait outside the granary of Mereholt, a small holding south of Greenvale. The horses have begun to chew their traces. Thorne lifts his head at the smell of oats, then settles when you touch his neck.",
+                    "The woman is Iona Tern. Bailiff Derren Hask says she stole the sacks from his store. She says she brought twenty-four bushels of rent and somehow paid twenty-seven. Both claims, she insists, can be true. A young granary clerk watches from the doorway with a split tally-stick turning between his fingers.",
+                    "You are riding under Duke Aldric's authority to hear harvest petitions in the Riverlands. This one has found you before you reach a table. Hask wants the theft settled before the last buying carts leave at dusk; Iona says the grain on those carts includes next spring's seed. Nobody will agree to unload while you decide whom to hear."
+                ], [
+                    choice("Dismount beside Iona and hear the tenants before the queue becomes a quarrel.", () => investigate("people")),
+                    choice("Ask to see the measure used for rent, and find someone who knows its making.", () => investigate("craft")),
+                    choice("Go inside with Hask and examine the granary's accounts.", () => investigate("office"))
+                ]);
+            },
+            yard() {
+                return scene("Room to Be Heard", "The granary yard", [
+                    "You tether Thorne away from the carts. At ground level you can see what the doorway conceals: children sleeping under a wagon, an old man gripping a fork because it helps him stand, a carter whose anger is chiefly thirst. A mounted order would reach them all. It would also leave them nowhere to retreat.",
+                    "Iona's rent is twenty-four bushels of barley. She says her own vessels held twenty-seven when she set out. Some loss from settling is possible, but she has paid rent for seventeen harvests without losing three bushels between her barn and this gate. Two neighbours report the same shortfall in different amounts.",
+                    "Hask's guard asks whether to clear the yard. Iona asks whether the word of a tenant can keep a door open even for an hour. You cannot settle the grain's ownership here, but you can decide what people must fear while you listen."
+                ], [
+                    choice("Suspend seizures until the hearing; ask each household to send one speaker and take the children home.", () => { state.calm = true; go("tallies"); }),
+                    choice("Keep the disputed sacks under guard and have the clerk copy the delivery tallies.", () => { state.tallyCopy = true; go("tallies"); })
+                ]);
+            },
+            tallies() {
+                return scene("The Two Halves", "Iona's tally-stick", [
+                    "Iona gives you her half of a hazel tally. Len Varrow, the young clerk, brings its mate from the store. Split grain and knife marks match. Each records twenty-four bushels delivered, exactly what Hask says she owed. There is no erased debt and no missing notch.",
+                    "That does not tell you how large a bushel stood beneath the scoop. Len agrees, then closes his mouth. Iona says she entered the store after dark and took three sacks because words had changed nothing. She did not weigh them. They may contain more than she lost, or less.",
+                    "A tidy theft case would be easy to carry away. The rent complaint would remain. Iona must go home to feed her father before dark, and the guard is waiting to know whether she goes there free or under escort."
+                ], [
+                    choice("Copy both tallies and take Iona's statement under guard, preserving the separate questions of theft and rent.", () => { state.tallyCopy = true; go("household"); }),
+                    choice("Stand surety for Iona's appearance at the hearing and walk home with her to check her account.", () => { state.surety = true; state.calm = true; go("household"); })
+                ]);
+            },
+            household() {
+                return scene("What Must Be Sown", "The Tern household", [
+                    state.surety ? "Iona walks beside you without a guard. She thanks you for the borrowed freedom, then asks what it will cost if she cannot repay it. You tell her it costs an appearance at the hearing, not a promise to agree with you." : "The guard waits outside while Iona feeds her father. She has given her statement, and you allow this visit before returning to the yard together. She keeps glancing at the window as though the man there were already part of the house.",
+                    "Her seed barley hangs in cloth bags above the hearth, separate from the food bin. A failed sowing would not mean one lean week. It would mean buying seed on debt, then paying that debt out of another harvest. The figures on a tally cannot show the length of such a winter.",
+                    "Len appears at the wicket carrying Iona's dropped shawl. He could have sent anyone. When she goes inside, he tells you that the rent vessel has a pale wooden collar, fitted for collections and removed before grain is sold. He has counted the scoops both ways. Then he asks whether a clerk can lose his place for answering a Ranger truthfully."
+                ], [
+                    choice("Promise to name him as a protected witness, hear the details privately, and let him return to work.", () => { state.lenTrust = true; state.lenStatement = true; go("lenAccount"); }),
+                    choice("Take his formal statement now, with the guard witnessing it, and keep him out of the store tonight.", () => { state.lenStatement = true; go("lenAccount"); })
+                ]);
+            },
+            lenAccount() {
+                return scene("The Clerk's Place", "A witness has a livelihood", [
+                    "Len describes a collar one finger high. With it fitted, eight ordinary measures fill only seven and a little of Hask's vessel. He cannot give you the exact fraction. What he can swear to is the routine: collar on for rent, collar off for sales, the same number of bushels entered on both sides of the account.",
+                    "He helped carry the excess to a leased store beyond the orchard. At the time, Hask called it a reserve against damp and rats. Len believed him until Iona came back with her empty cart and asked how rats ate grain between two sound vessels in broad daylight.",
+                    state.lenTrust ? "You do not ask Len to steal papers or provoke Hask. If something leaves the store tonight, he can tell you what he saw from a safe place. For the first time, he stops twisting the tally-stick." : "The guard takes Len to wait with the other witnesses. His evidence is recorded, but he will not be inside to see what Hask moves later. Protection has a practical cost as well as a purpose."
+                ], [choice("Return to the granary porch before the evening carts depart.", () => go("porch"))]);
+            },
+            workshop() {
+                return scene("Ada's Shavings", "A cooper's shed behind the granary", [
+                    "Ada Sedge keeps the village's measures as well as its barrels. Thin curls of ash wood lie around her bench. At your request, she brings out the old parish bushel, its rim level and its base branded years before this dispute began. She will lend it for a witnessed comparison.",
+                    "The granary's rent vessel is in the yard. A newer collar sits above its old rim, joined so neatly that a tired carter might call it a repair. Ada says Hask ordered the addition in summer. He told her it would compensate for grain settling on the road. She made the piece, and now hears an accusation in every question about it.",
+                    "Beside the bench stand a tub of dry barley and a sack of damp oats brought in from the rain. Ada draws a cloth over her order book. If you want her help rather than merely her tools, this is the moment to say what you think a craftsperson is responsible for."
+                ], [
+                    choice("Ask Ada to demonstrate her work and distinguish what she was told from what she could have known.", () => { state.adaTrust = true; go("comparison"); }),
+                    choice("Require both vessels and preserve the order book as evidence before anyone can alter it.", () => { state.orderCopy = true; go("comparison"); })
+                ]);
+            },
+            comparison() {
+                return scene("Like Against Like", "Two vessels on one level bench", [
+                    "The old bushel fits beneath the new vessel's collar. That much is visible. The question is how much more the rent vessel takes, and whether a public test can withstand a reasonable objection. A sloping surface, a heaped top, or different grain would give Hask room to dispute the result.",
+                    "Ada offers a straightedge. Len, summoned briefly from the doorway to watch, says Hask always strikes rent level. The damp oats weigh more heavily in your hand than the dry barley. A balance would make a quick spectacle, but weight and capacity are different things.",
+                    "Around you the day's work continues. A cart rolls away toward Greenvale. Its driver calls that the last market buyer will not wait beyond dusk. You have time for a careful comparison, though it will use time you could spend elsewhere."
+                ], [
+                    choice("Fill and strike both vessels with the same dry barley; repeat the transfer and keep the result witnessed.", () => { state.vesselTest = true; go("pattern"); }),
+                    choice("Use the available scales to compare a bushel of damp oats with the rent vessel's dry barley.", () => { state.badTest = true; go("pattern"); })
+                ]);
+            },
+            pattern() {
+                return scene("A Finger of Ash Wood", "What a workshop can prove", [
+                    state.vesselTest ? "Eight fillings of the enlarged vessel contain nine of the old bushel. Repeating the transfer gives the same result. A rent of twenty-four has therefore taken twenty-seven ordinary bushels. You write down the method as carefully as the answer." : "The balance gives a dramatic difference, but Ada stops you recording it as proof. Wet oats and dry barley cannot establish the capacity of two vessels. You have spent the time and learned what must be tested again, under better conditions.",
+                    "Ada finds the bent wooden pattern used to shape the collar. Her order book names Hask and specifies an added eighth, not an allowance to be checked against any lawful standard. The collar is removable. Once it has gone, the rent vessel will look ordinary again.",
+                    state.adaTrust ? "Ada lets you choose what to carry and promises to attend the hearing herself. She will say who ordered the work, even if the village also asks why she never questioned its use." : "Ada obeys the order to preserve her book. She will answer a summons, but she will not leave her tools to lend weight to an accusation she has not yet been allowed to explain."
+                ], [
+                    choice("Trace and measure the collar's pattern, leaving Ada her working original.", () => { state.patternCopy = true; go("porch"); }),
+                    choice("Take a witnessed copy of the order naming Hask and the added eighth.", () => { state.orderCopy = true; go("porch"); })
+                ]);
+            },
+            roof() {
+                return scene("A Roof Paid For", "Hask's office above the store", [
+                    "Derren Hask does not offer wine. He points through the office window at a new roof whose pale shingles stand out against the blackened rafters below. Last winter's roof leaked across the reserve grain. He asked the holding's distant owner for money and received an instruction to wait.",
+                    "Hask ordered the work anyway. The new roof is sound, and a carpenter's receipt lies on the desk. He says half the village would have blamed him for another spoiled harvest. When you ask who paid, he answers that a bailiff must manage a holding, not recite its difficulties.",
+                    "Downstairs, grain falls into a bin with the sound of heavy rain. Nothing here suggests the repairs are invented. That makes it more necessary to learn whether the people who paid for them ever agreed to the price."
+                ], [
+                    choice("Record the repair receipt and the owner's instruction to wait, then ask to trace the payment.", () => { state.roofKnown = true; state.repairReceipt = true; go("ledger"); }),
+                    choice("Acknowledge the repair was necessary and ask Hask to speak plainly, without the guard listening.", () => { state.roofKnown = true; state.bailiffTrust = true; go("ledger"); })
+                ]);
+            },
+            ledger() {
+                return scene("The Spare Column", "A small book beneath the rent ledger", [
+                    "The main ledger is orderly. Rent received, grain sold, rats and spoilage allowed for: each line closes. The smaller book beneath it records payments for timber, nails, and the carpenter's labour. On the opposite page are sales from an 'additional reserve.' No rent receipt tells a tenant that such a reserve exists.",
+                    "Hask says the owner would have raised the rents openly and permanently. His adjustment, he says, was only for one harvest. He intended to remove it when the roof was paid for. Asked whether any tenant had heard that intention, he squares the little book with the edge of his desk.",
+                    "A buyer's cart is due for the last reserve sacks tonight. Its proceeds would settle the remaining repair bill. Until then, Hask says, there is still a chance to finish what he started without bringing the whole holding before Aldric's officers."
+                ], [
+                    choice("Copy the rent deliveries and reserve sales, with the carpenter's receipt to accompany them.", () => { state.tallyCopy = true; state.repairReceipt = true; go("budget"); }),
+                    choice("Ask him to explain exactly how the reserve was collected, and offer to record the reason with the act.", () => { state.bailiffTrust = true; go("budget"); })
+                ]);
+            },
+            budget() {
+                return scene("The Unasked Price", "An account is not consent", [
+                    state.bailiffTrust ? "Hask finally says it: he ordered an extra eighth on the rent bushel. He regarded it as a temporary levy. The owner had not authorized it, and the tenants had not been told. You ask him to repeat this before a witness. He nods, very slowly." : "Hask will admit an additional reserve, but refuses to say how it was collected. You have the repair bill and sales figures. They establish where money went, not by themselves whose grain paid for it.",
+                    "He does not ask you to admire him. He asks whether a sound roof matters at all in the account you will send to Brackenwald. You answer that it matters as much as the families who were never offered a choice. Neither fact cancels the other.",
+                    "Outside the office a door bangs. Someone has chalked THIEF on a wagon, without saying whose wagon or whose theft. Hask takes the key from his belt. There is a reserve store beyond the orchard, he says. He must at least keep the grain from being taken twice."
+                ], [
+                    ...(state.bailiffTrust ? [choice("Record Hask's admission with the guard as witness, including his stated reason for the levy.", () => { state.confession = true; go("porch"); })] : []),
+                    choice("Require his written order for the collar; let documents bear what he will not yet say publicly.", () => { state.orderCopy = true; go("porch"); })
+                ]);
+            },
+            porch() {
+                const choices = [];
+                if (state.visited.length < 2) {
+                    if (!state.visited.includes("people")) choices.push(choice("Hear Iona and the clerk before the households leave for the night.", () => investigate("people")));
+                    if (!state.visited.includes("craft")) choices.push(choice("Visit Ada's workshop while there is daylight for a proper comparison.", () => investigate("craft")));
+                    if (!state.visited.includes("office")) choices.push(choice("Follow the grain into Hask's accounts and ask what paid for the new roof.", () => investigate("office")));
+                }
+                choices.push(choice("Go to the gate and put the evening movements under your own eye.", () => go("dusk")));
+                return scene("The Day Narrows", "The porch between yard and store", [
+                    "Thorne has found a little shade beneath the granary wall. You loosen his girth and give him water while the guard brings news from the road: the last buyer is coming, and the loaded carts will move at dusk. A decision about custody cannot be put off until every question is answered.",
+                    state.visited.length < 2 ? "There is time to follow one more part of the complaint before the light goes. The households, the workshop, and the accounts can tell different parts of it. You could also stay by the gate and make certain nothing leaves unnoticed." : "You have heard two sides of the work that filled these bins. The evening bell leaves no time for another round of visits. What you learned will have to meet what happens next.",
+                    state.calm ? "The families have chosen speakers. There is still anger, but room in the yard for a person to step aside." : "The queue has drawn into a knot around the gate. People who never heard the original complaint are repeating their own versions of it. The guard keeps his hand on the bar, waiting for your return."
+                ], choices);
+            },
+            dusk() {
+                return scene("The Last Cart", "Dusk at the orchard gate", [
+                    "Hask comes down with a handcart carrying the rent vessel under a cloth. Two sacks lie beside it. He says the vessel goes to the reserve store for tomorrow's weighing, and the sacks are the buyer's final load. A voice in the yard calls that he is carrying the evidence away.",
+                    state.lenTrust ? "Len catches your eye from the side door. He has seen the cart packed and knows where it is going. He waits for a sign before speaking in front of his employer." : "The clerk is out of sight. From the gate you can watch the cart or the crowd, but not both once Hask reaches the orchard.",
+                    "Beyond the low wall, an old marl pit cuts into the orchard. The cart lane bends safely around it; a mounted shortcut through the trees would run toward the broken ground in failing light. In the yard, the trapped carts leave a narrow passage full of people. You lead Thorne out of that passage before deciding where to stand."
+                ], [
+                    choice("Stop the handcart openly and place the vessel in witnessed custody.", () => { state.cartRoute = "gate"; state.vesselHeld = true; go("gate"); }),
+                    choice("Let Hask leave, then follow far enough to identify the reserve store and its contents.", () => { state.cartRoute = "orchard"; go("orchard"); }),
+                    choice("Stay with the tenants and prevent a rush on the granary while the cart departs.", () => { state.cartRoute = "yard"; go("yardCrisis"); })
+                ]);
+            },
+            gate() {
+                return scene("A Hand on the Rim", "Evidence under a cloth", [
+                    "The guard lifts the cloth with Hask and two tenants watching. The pale collar is still fitted. You have the whole vessel, not merely an account of it. Hask asks for a receipt, and you give one before the crowd can decide that seizure means guilt has already been settled.",
+                    "A carter pushes forward to see. His wagon moves a handspan; another horse shies. Someone behind him mistakes the movement for an attempt to carry off the grain. The guard cannot hold the doorway, the cart, and the crowd at once.",
+                    state.calm ? "Iona's chosen speakers are still near the front. They can carry an instruction back through the yard if you give them one." : "The people nearest you cannot see the sacks behind the door. They believe the store is being emptied while they are ordered to stand still. Thorne's ears turn toward the jostling harness."
+                ], [
+                    choice("Leave the vessel sealed with the guard and show the tenants the grain still inside.", () => { state.calm = true; go("custody"); }),
+                    choice("Hold the gate while Hask sends a witnessed order to seal the reserve store and halt its sale.", () => { state.surplusHeld = true; go("custody"); }),
+                    choice("Mount Thorne and press a passage through the queue before the doorway is overwhelmed.", () => fail("The Yard Breaks", "There is no space for the carts to turn. When Thorne enters the narrow passage, a harness horse backs into a wheel and the crowd surges away from both animals. You pull Thorne clear, but a carter is badly crushed before the yard can be emptied. The grain dispute becomes an inquiry into your own order. The horse is safe; the day's trust is not."))
+                ]);
+            },
+            orchard() {
+                return scene("Beyond the Wall", "The cart lane and the marl pit", [
+                    "Hask turns along the lane behind the orchard. The reserve store is a low brick building, its door just visible between trees. You hear him tell the buyer that the village will demand every sack if the sale is delayed. The buyer asks what the Ranger has ordered. Hask does not answer.",
+                    "Following the lane on foot will get you there safely, but Hask will reach the door first. A straight ride through the orchard could overtake him. The marl pit lies somewhere beneath the brambles along that line, and the last light no longer shows where its lip begins.",
+                    state.lenTrust ? "Len steps out beside the wall. He can call Hask back to the lane while you go round. You told him he would not have to steal or take a risk; asking him to speak from here keeps that promise." : "Nobody is waiting at the wall to help you. The buyer has begun unloading, and the vessel disappears into the brick store."
+                ], [
+                    choice("Leave Thorne at the wall and follow the sound lane on foot; secure the reserve grain first.", () => { state.surplusHeld = true; go("reserve"); }),
+                    ...(state.lenTrust ? [choice("Have Len call Hask back from a safe distance while you take the lane and impound the vessel.", () => { state.vesselHeld = true; state.surplusHeld = true; go("reserve"); })] : []),
+                    choice("Ride across the orchard to reach the store before Hask can change anything.", () => fail("The Ground Gives Way", "The turf at the marl pit's edge carries Thorne's forefeet and then slips beneath them. You throw yourself clear as he scrambles back onto sound ground. Thorne remains unhurt, but the fall leaves your leg unable to bear weight. By the time help reaches you, Hask's vessel has been altered and the buyer has gone. Another officer must take up the dispute while you are carried to Greenvale."))
+                ]);
+            },
+            reserve() {
+                return scene("Grain Without Names", "The leased reserve store", [
+                    "You stop the sale under Duke Aldric's authority and record the sacks with the buyer as witness. The store holds enough barley to explain why households have felt a shortfall that the main ledger never showed. Yet each sack bears the holding's mark. Once rent was poured into a common bin, no family kept ownership of particular kernels.",
+                    state.vesselHeld ? "Len's call gave you time. The rent vessel stands with its collar still in place, and Hask watches you seal both pieces together. He says he will not dispute the seizure if you also record what the roof cost." : "Inside, the rent vessel has lost its collar. Fresh scrape marks circle the rim. Hask says the loose piece was split and fed into the stove; warm ash lies behind the iron door. You preserve the vessel and record the alteration, but it no longer demonstrates the extra capacity by itself.",
+                    "The buyer offers to leave the money as security until ownership is settled. It is a sensible proposal from someone who would prefer to leave without becoming part of the quarrel. You give him a receipt, seal the remaining sacks, and bring Hask back to the porch for a hearing."
+                ], [choice("Return with the inventory and the evidence that survived.", () => go("custody"))]);
+            },
+            yardCrisis() {
+                return scene("At the Store Door", "A crowd is made of households", [
+                    "The moment Hask leaves, three tenants put their shoulders to the granary door. Iona catches one by the sleeve. Her own taking has given them an example she cannot easily forbid. The guard lowers his spear across the opening, and the men behind the first three cannot see its point.",
+                    state.calm || state.surety ? "People who heard your earlier promise call for the door to stay shut until you speak. You have enough credit here to organize a small witnessed release, if you are prepared to answer for it later." : "You have no earlier promise to call on. People want to see grain, not another officer writing down their names. You can still open the door for an inspection without letting the store become a scramble.",
+                    "There is food here, seed here, and rent already sold to people who paid in good faith. Letting each person seize what feels owed would settle none of those claims. Outside the yard, Thorne waits where you left him, well clear of the restless cart horses."
+                ], [
+                    choice("Open for a witnessed inventory with one representative per household; seal every sack again afterward.", () => { state.calm = true; go("custody"); }),
+                    ...((state.calm || state.surety) ? [choice("Release a recorded seed allowance on your own bond, leaving ownership for tomorrow's hearing.", () => { state.seedHeld = true; state.surety = true; state.calm = true; go("custody"); })] : []),
+                    choice("Close the yard in small groups, keeping the guard at the door until all cart teams are clear.", () => { go("custody"); })
+                ]);
+            },
+            custody() {
+                return scene("What Remains in Hand", "Lamps on the granary porch", [
+                    state.vesselHeld ? "The enlarged rent measure stands on the porch, sealed at both joints. Nobody will be able to claim tomorrow that its collar was added after you took it. It is an object everyone can look at, though they still need a sound comparison to agree on what it proves." : state.cartRoute === "orchard" ? "The plain-rimmed vessel you brought back stands beside the inventory. Its collar is gone. Your record describes the scraped wood and warm ashes, without turning either into proof of every accusation made today." : "The collar has not reached your custody. Hask returns from the reserve store with a plain-rimmed vessel and says the loose repair has been destroyed. You note that account without turning it into proof of every accusation made today.",
+                    state.surplusHeld ? "The reserve grain remains under seal, its inventory witnessed. Hask cannot sell that stock tonight, and the tenants cannot take it without a recorded order. Keeping it available has bought room for an answer." : "While your attention was on the main yard, part of the distant reserve went to the evening buyer. The buyer's name and destination can be recorded, but recovering the value will take more than opening this door. The ordinary rent grain remains in the main store.",
+                    "Hask sits opposite Iona. Len stands a little apart from both. You set an empty sheet between the lamps. Before anyone argues punishment, each will hear the claim that can actually be supported. You remember how often restraint has served Aldric better than a quick captive on the road. Tonight it must also produce an answer people can live on."
+                ], [choice("State the complaint and invite it to be tested in front of both sides.", () => go("hearing"))]);
+            },
+            hearing() {
+                const choices = [];
+                if (state.vesselHeld) choices.push(choice("Use the sealed vessel and parish bushel for a public comparison with the same dry barley.", () => go("demonstration")));
+                if (state.vesselTest || state.patternCopy || state.orderCopy || state.lenStatement || state.confession) choices.push(choice("Build the account from the preserved documents and witnessed statements.", () => { state.hearing = "testimony"; go("testimony"); }));
+                if (state.badTest && !state.vesselTest) choices.push(choice("Lead with the difference found on the workshop scales.", () => go("objection")));
+                choices.push(choice("Put immediate custody and a formal inquiry first; leave disputed guilt for Aldric's officers.", () => { state.hearing = "reserved"; go("seed"); }));
+                return scene("One Bushel, Two Meanings", "The hearing begins", [
+                    "Iona admits taking the three sacks. Hask admits that their contents were not weighed before he accused her of a particular loss. You record both admissions. Neither tells you whether the rent itself was honest, and neither gives the village leave to strip the store.",
+                    state.confession ? "You read Hask's witnessed admission of the additional eighth. He acknowledges his words, then asks that his reasons be read just as carefully. You agree." : "Hask challenges the rent complaint. Settling grain can make two honest vessels appear different, he says, and disappointed tenants can agree on a story. These objections deserve an answer capable of being checked.",
+                    state.tallyCopy ? "The copied figures anchor the argument: named deliveries, amounts entered, and the time of the transactions. They will help calculate claims if the method of collection is established." : "No complete set of copied delivery figures is before you. Even if you establish an unfair method, the amount owed to each household will still need checking.",
+                    "Ada's old parish bushel can be brought from her shed. The lamps are steady, and for the first time all day the yard is quiet enough to hear a handful of barley fall."
+                ], choices);
+            },
+            demonstration() {
+                return scene("Nine Where Eight Were Due", "A test that can be repeated", [
+                    "Ada fetches the old bushel. You set both vessels on a level board, pour the same dry barley, and strike each filling flat. Hask is allowed to examine the joints and repeat the work. Iona keeps count, then exchanges places with him. Eight fillings of the rent vessel contain nine of the old measure.",
+                    state.vesselTest ? "The public result matches your afternoon notes. The delay spent on that first careful test now matters: this is a repeated observation, not a discovery shaped to fit an angry hearing." : "This is the first sound capacity test you have witnessed. You record the method in full, so nobody must depend on your rank to believe the result.",
+                    "Hask rests both palms on the table. The extra eighth paid for the roof, he says. He had meant to stop. Iona answers that nobody asked whether her father could eat the roof. For a moment the lamps and the pale collar are the only things between them.",
+                    "The amount taken was concealed; the roof is real; the stolen sacks still need an account. You have established the first fact without having to pretend the other two disappeared."
+                ], [choice("Record the demonstrated excess and turn to keeping next year's seed available.", () => { state.publicProof = true; state.hearing = "demonstration"; go("seed"); })]);
+            },
+            testimony() {
+                const proof = proven();
+                return scene("Words with Something Behind Them", "The evidence is read aloud", [
+                    ...(state.vesselTest ? ["Your afternoon notes record a repeated comparison with the same dry barley: eight rent measures held nine parish bushels. Ada and Len witnessed it. The later fate of the collar cannot erase that observation, and either side can question the witnesses about the method."] : []),
+                    state.lenStatement ? "Len's statement describes the collar going on for rent and coming off for sales. He names the room, the time, and the work he did. You keep him to what he saw, not what he thinks Hask intended." : "There is no sworn clerk's account before you. You make that gap plain rather than filling it with the yard's confident rumours.",
+                    state.patternCopy ? "Your measured tracing preserves the collar's shape. By itself it proves a piece was made. Beside an account of its use, it can explain the difference the tenants reported." : (state.orderCopy ? "The copied order specifies an extra eighth and bears Hask's instruction. It establishes a deliberate size, not a carpenter's accidental repair." : "The craft records are not among your papers. The hearing must rely on the evidence actually preserved, rather than assuming what an unexamined order might say."),
+                    state.repairReceipt ? "The repair receipt records real carpentry. It helps test Hask's explanation, though on its own it cannot tell the hearing whose grain paid for the work. You preserve it with that distinction plainly stated." : "The repair payment has not been traced completely. Whatever the evidence shows about rent, you will not claim to have settled where every coin went.",
+                    proof ? "The surviving account is strong enough to support a finding that the extra grain was deliberately collected without an open levy. Hask can answer it in detail. The amount due to each household remains a separate calculation." : "There is enough here to require an inquiry and preserve the remaining stock, but not enough to make every allegation a finding. You say so plainly. Iona dislikes hearing it; Len looks relieved that certainty is not being demanded from him."
+                ], [choice("Record what is established, mark what remains disputed, and address the seed grain.", () => go("seed"))]);
+            },
+            objection() {
+                return scene("The Objection Holds", "A mistake corrected in public", [
+                    "Hask asks what was in each vessel on the scales. When you answer, the yard becomes uncomfortably still. Damp oats and dry barley cannot prove the difference in capacity. Ada says the same thing, exactly as she did at her bench.",
+                    "You cross out the comparison rather than defending it. A Ranger's mistake does not turn an unfair measure fair, but it does make the next claim harder to hear. The tenants who repeated your first result must now repeat its correction as well.",
+                    "There is still a hearing to conduct. You can return to evidence that survives the objection, or reserve the question for a formal inquiry. Admitting a weak claim costs less than making the whole case depend on it."
+                ], [
+                    ...(state.vesselHeld ? [choice("Start again with both vessels, the same dry barley, and a level straightedge.", () => { state.calm = false; go("demonstration"); })] : []),
+                    choice("Withdraw the scale result and read the documents and statements on their own merits.", () => { state.calm = false; state.hearing = "testimony"; go("testimony"); }),
+                    choice("Reserve the charge and issue temporary custody orders while the matter is investigated.", () => { state.calm = false; state.hearing = "reserved"; go("seed"); })
+                ]);
+            },
+            seed() {
+                return scene("Before the Next Furrow", "Ownership can wait; sowing cannot", [
+                    state.seedHeld ? "The seed allowance you released is already recorded against your bond. A tenant representative brings back signed receipts. The grain is still disputed property, but it has not vanished into unrecorded handfuls." : "The store contains selected seed as well as grain for eating. Iona asks that it be separated before anyone uses it to settle the dispute. Tomorrow's buyers would pay the same for both, and leave the village to borrow for spring.",
+                    "Hask warns that releasing stock before ownership is settled may leave someone owed money. Keeping everything sealed avoids that risk, but households already short of food may use the seed they kept at home. A later ruling cannot put an eaten kernel back into the ground.",
+                    "You may authorize a measured seed allowance against a written bond and require later accounting, or maintain the full seal and request an urgent decision from Greenvale. Neither order resolves the rent case. It decides who must carry the uncertainty until the case is resolved."
+                ], [
+                    choice(state.seedHeld ? "Confirm the seed allowance and extend the same recorded bond to the remaining households." : "Set aside and release a witnessed seed allowance on bond, accepting responsibility for the account.", () => { state.seedHeld = true; state.surety = true; state.seedDecision = "bond"; go("terms"); }),
+                    choice(state.seedHeld ? "Honour the allowance already issued; seal all remaining grain for an urgent ruling." : "Keep the disputed grain sealed and send an urgent request for a ruling before any distribution.", () => { state.seedDecision = "seal"; go("terms"); })
+                ]);
+            },
+            terms() {
+                const caseProven = proven();
+                const choices = [];
+                if (caseProven && state.hearing !== "reserved" && (state.calm || state.bailiffTrust || state.adaTrust || state.lenTrust)) {
+                    choices.push(choice("Propose a witnessed restitution agreement, subject to Aldric's review, with independent weighing and a full account of the stolen sacks.", () => finishStory("agreement")));
+                }
+                choices.push(choice("Send the case and its evidence to Brackenwald for formal judgment; appoint temporary keepers for the store.", () => finishStory("inquiry")));
+                choices.push(choice("Make a temporary winter settlement on bond, reserve every disputed charge, and fix a date for a full audit.", () => finishStory("winter")));
+                return scene("The Measure Left Behind", "An order for tomorrow", [
+                    "The hearing has outlasted the buying carts. Someone brings bread to the porch, and Iona breaks it before remembering she is sitting opposite the man she accuses. She leaves half on the board between them. Hask does not touch it until she nods.",
+                    caseProven && state.hearing !== "reserved" ? "The concealed extra eighth is supported by the hearing's evidence. You can require an account and recommend restitution. A local agreement will need independent weighing, protection for witnesses, and Aldric's review; it cannot be a quiet promise between you and Hask." : "The disputed charge remains for formal examination. You can secure evidence and protect the harvest, but you will not turn a provisional order into a conviction because the yard wants an ending tonight.",
+                    state.roofKnown ? "Your report will include the roof and the owner's instruction to defer the repair. It will also say that necessity did not give Hask permission to hide the price in a wooden rim." : "The repair explanation will be recorded as Hask's account, with its supporting bills still subject to examination. You will not send it north as a fact you personally checked.",
+                    "Len asks which measure he should use in the morning. You place the old parish bushel on the table where both sides can reach it. That part of the answer need not wait. The rest is yours to put into words."
+                ], choices);
+            }
+        };
+
+        function finishStory(method) {
+            const caseProven = proven();
+            let title, resolution;
+            if (method === "agreement") {
+                title = "An Honest Measure";
+                resolution = "Hask signs a witnessed account of the extra levy. Tenant representatives and an independent weigher will calculate the excess from the surviving records; future rent is struck against the parish standard. Hask is removed from sole control of collections, and restitution is charged against the holding pending Aldric's review of its owner's responsibility. Iona's three sacks are entered against her eventual claim, with any excess to be returned. Mercy has acquired figures, witnesses, and a date.";
+            } else if (method === "inquiry" && caseProven && state.hearing !== "reserved") {
+                title = "The Weight of an Oath";
+                resolution = "You place Hask under lawful escort and send the recorded findings and surviving evidence to Brackenwald. The repair motive travels with the charge, along with Iona's admission about the sacks. Temporary keepers chosen from both sides hold the store's two keys. Aldric's court will decide punishment and repayment; no one in the yard is given permission to substitute revenge for that judgment.";
+            } else if (method === "inquiry") {
+                title = "A Case Still Open";
+                resolution = "You send a carefully bounded report to Brackenwald: what was seen, what was said, what is missing, and which claims remain disputed. Hask is required to appear and relinquishes control of weighing during the inquiry. Iona must also answer for the sacks. An officer will return for the records and witnesses. The village has no verdict to celebrate, but its next payment will at least use a measure everyone may inspect.";
+            } else {
+                title = "A Winter on Surety";
+                resolution = "The immediate order concerns grain and custody. No one surrenders a claim or receives a pardon. Hask yields the rent keys to joint keepers, Iona undertakes to account for the sacks, and you set a date for an independent audit under Aldric's authority. The winter arrangement rests partly on your own bond. It is breathing room with obligations attached, and you sign it knowing you must return.";
+            }
+            const grain = state.seedDecision === "bond"
+                ? "The seed allowance leaves in named, measured lots. Each household signs for what it receives, and the recipients carry the written bond home with the bags. Whatever the final ownership account shows, next year's sowing has been protected."
+                : state.seedHeld
+                    ? "The seed already released remains with its recipients, while the rest waits under seal. Your urgent request rides to Greenvale before dawn. Some households can plan their sowing; the others must wait for the ruling you have asked to be hurried."
+                    : "The disputed grain remains sealed. Your urgent request goes to Greenvale with a warning about seed being eaten for want of food. You have kept the property intact, but the households must still wait. The cost of that wait belongs in your report too.";
+            const stock = state.surplusHeld
+                ? "The stock preserved by your inventory remains available for a lawful allocation."
+                : "Some reserve grain has already been sold. Its value must be traced through the buyer's account before it can serve any repayment.";
+            const records = state.tallyCopy
+                ? "The copied delivery figures give the auditors a place to begin without asking hungry families to trust their memories."
+                : "Household claims still need their original tallies checked; establishing a method has not established every family's loss.";
+            const witness = state.lenTrust
+                ? "Len keeps a copy of the protection you promised him. Whether he stays at the granary will be his choice, not Hask's price for silence."
+                : state.lenStatement
+                    ? "Len's statement and witness protection travel with the case. You ask the temporary keepers to find him work away from Hask's direct authority."
+                    : "The inquiry will need to hear Len separately. You leave instructions that his employment must not depend on what he says.";
+            const farewell = "At dawn you tighten Thorne's girth while Ada hangs the parish measure on an open peg. Anyone bringing grain can lift it down. Iona passes with an empty cart and raises one hand. The road back toward Greenvale is pale beneath the stubble fields, and somewhere behind you a scoop is filled, struck level, and counted aloud.";
+            ending(title, [resolution, grain, `${stock} ${records}`, witness, farewell]);
+        }
+
+        function renderScene() {
+            const data = scenes[currentScene]();
+            statusLine.textContent = `Scene ${sceneNumber} · ${STORY_INFO.length}`;
+            storyCard.innerHTML = `
+                <h2 tabindex="-1">${data.title}</h2>
+                <div class="scene-kicker">${data.kicker}</div>
+                <div class="narrative">${data.narrative.map(paragraph).join("")}</div>
+                <hr>
+                <ul class="option-list">${data.choices.map((item, index) => `
+                    <li><button class="option-btn" type="button" data-choice="${index}">${item.label}</button></li>`).join("")}
+                </ul>`;
+            storyCard.querySelectorAll("[data-choice]").forEach(button => {
+                button.addEventListener("click", () => {
+                    if (pendingFailure) return;
+                    choiceSnapshot = { state: structuredClone(state), scene: currentScene, sceneNumber };
+                    data.choices[Number(button.dataset.choice)].action();
+                    if (!pendingFailure) choiceSnapshot = null;
+                });
+            });
+            if (sceneNumber > 1) storyCard.querySelector("h2").focus({ preventScroll: true });
+        }
+
+        restartBtn.addEventListener("click", () => {
+            if (window.confirm("Restart this story from the beginning?")) restartStory();
+        });
+        undoFailBtn.addEventListener("click", () => {
+            const failed = pendingFailure;
+            pendingFailure = null;
+            if (failed && failed.snapshot) {
+                state = failed.snapshot.state;
+                currentScene = failed.snapshot.scene;
+                sceneNumber = failed.snapshot.sceneNumber;
+            }
+            choiceSnapshot = null;
+            closeFailure();
+            renderScene();
+        });
+        acceptFailBtn.addEventListener("click", () => {
+            const accepted = pendingFailure;
+            if (!accepted) return;
+            pendingFailure = null;
+            choiceSnapshot = null;
+            closeFailure();
+            ending(accepted.title, [accepted.text, "You can begin again and choose another course."]);
+        });
+        failOverlay.addEventListener("click", event => {
+            if (event.target === failOverlay) undoFailBtn.click();
+        });
+        document.addEventListener("keydown", event => {
+            if (!pendingFailure) return;
+            if (event.key === "Escape") undoFailBtn.click();
+            if (event.key === "Tab") {
+                event.preventDefault();
+                (document.activeElement === undoFailBtn ? acceptFailBtn : undoFailBtn).focus();
+            }
+        });
+        restartStory();
+
+    </script>
+</body>
+</html>

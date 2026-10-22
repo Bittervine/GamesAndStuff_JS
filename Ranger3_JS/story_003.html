@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ranger 3 REV 007 - The Red Wind of Raven Bay</title>
+    <style>
+        :root {
+            --ink: #182019;
+            --moss: #2e4a36;
+            --oak: #5a3c24;
+            --oak-dark: #3f2818;
+            --card: #f8f4ea;
+            --edge: #c7b79d;
+            --muted: #566056;
+            --danger: #701f1f;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--ink);
+            font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+            background:
+                radial-gradient(circle at 20% 16%, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0) 34%),
+                radial-gradient(circle at 84% 12%, rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0) 30%),
+                linear-gradient(155deg, #d8c7a7, #9eb296 72%, #879b7d);
+        }
+
+        .page-shell {
+            width: min(1510px, calc(100% - 28px));
+            margin: 0 auto;
+            padding: 20px 0 34px;
+        }
+
+        .app-shell {
+            width: min(1020px, 100%);
+            margin: 0 auto;
+        }
+
+        .map-panel {
+            display: none;
+        }
+
+        .hero-panel,
+        .panel {
+            border: 1px solid var(--edge);
+            border-radius: 14px;
+            background: linear-gradient(160deg, rgba(248, 244, 234, 0.97), rgba(241, 232, 214, 0.94));
+            box-shadow: 0 10px 22px rgba(21, 24, 18, 0.14);
+        }
+
+        .hero-panel {
+            padding: 14px 16px;
+            margin-bottom: 14px;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4 {
+            font-family: "Trebuchet MS", "Gill Sans", "Segoe UI", sans-serif;
+        }
+
+        .hero-panel h1 {
+            margin: 0;
+            font-size: clamp(1.45rem, 3vw, 2.05rem);
+        }
+
+        .hero-panel p {
+            margin: 6px 0 0;
+            color: var(--muted);
+        }
+
+        .panel {
+            padding: 14px;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .toolbar-left {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        button,
+        .toolbar a {
+            border: 1px solid var(--oak);
+            border-radius: 9px;
+            background: linear-gradient(165deg, #745336, #573a23);
+            color: #fcfaf3;
+            font: inherit;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .toolbar button,
+        .toolbar a,
+        .fail-actions button,
+        .ending-actions button {
+            padding: 8px 11px;
+        }
+
+        button:hover,
+        button:focus-visible,
+        .toolbar a:hover,
+        .toolbar a:focus-visible {
+            filter: brightness(1.08);
+        }
+
+        .status-line {
+            color: var(--muted);
+            font-size: 0.95rem;
+            text-align: right;
+        }
+
+        .turn-card {
+            border: 1px solid var(--edge);
+            border-radius: 12px;
+            padding: 14px;
+            background: rgba(255, 255, 255, 0.76);
+        }
+
+        .turn-card h2 {
+            margin: 0;
+            font-size: clamp(1.25rem, 3vw, 1.6rem);
+        }
+
+        .scene-kicker {
+            margin: 5px 0 11px;
+            color: var(--muted);
+            font-size: 0.94rem;
+        }
+
+        .narrative p {
+            margin: 0 0 10px;
+            line-height: 1.52;
+        }
+
+        .narrative p:last-child {
+            margin-bottom: 0;
+        }
+
+        .turn-card hr {
+            border: 0;
+            border-top: 1px solid #d5c6ad;
+            margin: 13px 0;
+        }
+
+        .option-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: grid;
+            gap: 9px;
+        }
+
+        .option-btn {
+            width: 100%;
+            text-align: left;
+            padding: 10px 11px;
+            line-height: 1.38;
+        }
+
+        .fail-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: grid;
+            place-items: center;
+            padding: 14px;
+            background: rgba(20, 14, 12, 0.68);
+        }
+
+        .fail-overlay.hidden {
+            display: none;
+        }
+
+        .fail-dialog {
+            width: min(650px, 100%);
+            border: 1px solid #6b4545;
+            border-radius: 12px;
+            padding: 15px;
+            background: linear-gradient(160deg, #faece8, #efd9d2);
+            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.34);
+        }
+
+        .fail-dialog h3 {
+            margin: 0 0 8px;
+            color: var(--danger);
+        }
+
+        .fail-dialog p {
+            margin: 0;
+            line-height: 1.48;
+        }
+
+        .fail-actions,
+        .ending-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 13px;
+        }
+
+        .ending {
+            border-top: 3px solid var(--moss);
+        }
+
+        .ending h3 {
+            margin: 0 0 8px;
+        }
+
+        .ending p {
+            line-height: 1.5;
+        }
+
+        .quiet-note {
+            color: var(--muted);
+            font-size: 0.91rem;
+        }
+
+        @media (min-width: 1450px) {
+            .page-shell {
+                display: grid;
+                grid-template-columns: minmax(0, 1020px) minmax(360px, 460px);
+                gap: 18px;
+                align-items: start;
+                justify-content: center;
+            }
+
+            .app-shell {
+                width: 100%;
+                margin: 0;
+            }
+
+            .map-panel {
+                display: block;
+                position: sticky;
+                top: 20px;
+                overflow: hidden;
+                border: 1px solid var(--edge);
+                border-radius: 14px;
+                padding: 10px;
+                background: linear-gradient(160deg, rgba(248, 244, 234, 0.97), rgba(241, 232, 214, 0.94));
+                box-shadow: 0 10px 22px rgba(21, 24, 18, 0.14);
+            }
+
+            .map-frame {
+                position: relative;
+                overflow: hidden;
+                border: 1px solid #aa987c;
+                border-radius: 9px;
+                background: #d9c69f;
+            }
+
+            .map-frame a {
+                display: block;
+            }
+
+            .map-frame img {
+                display: block;
+                width: 100%;
+                height: auto;
+            }
+
+            .map-caption {
+                margin: 8px 2px 1px;
+                color: var(--muted);
+                font-size: 0.88rem;
+                line-height: 1.35;
+                text-align: center;
+            }
+
+            .map-caption a {
+                color: var(--oak-dark);
+            }
+        }
+
+        @media (max-width: 700px) {
+            .toolbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .status-line {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-shell">
+    <main class="app-shell">
+        <header class="hero-panel">
+            <h1>Ranger 3 · The Red Wind of Raven Bay</h1>
+            <p>In service of Duke Aldric, with Thorne carrying you wherever Brackenwald's roads give out.</p>
+        </header>
+
+        <section class="panel">
+            <div class="toolbar">
+                <div class="toolbar-left">
+                    <a href="index.html">Story Index</a>
+                    <button id="restartBtn" type="button">Restart Story</button>
+                </div>
+                <div id="statusLine" class="status-line"></div>
+            </div>
+
+            <article id="storyCard" class="turn-card" aria-live="polite"></article>
+        </section>
+    </main>
+
+        <aside class="map-panel" aria-label="Map of the Ranger lands">
+            <div class="map-frame">
+                <a href="RangersQuest3-Map.png" target="_blank" rel="noopener" title="Open the full-size map">
+                    <img src="RangersQuest3-Map.png" alt="Map of the Lands of Rangers Quest III, including Brackenwald and the surrounding regions">
+                </a>
+            </div>
+            <p class="map-caption">The Lands of Rangers Quest III · <a href="RangersQuest3-Map.png" target="_blank" rel="noopener">open full-size map</a></p>
+        </aside>
+    </div>
+
+    <aside id="failOverlay" class="fail-overlay hidden" aria-hidden="true">
+        <div class="fail-dialog" role="dialog" aria-modal="true" aria-labelledby="failTitle">
+            <h3 id="failTitle"></h3>
+            <p id="failText"></p>
+            <div class="fail-actions">
+                <button id="undoFailBtn" type="button">Undo Choice</button>
+                <button id="acceptFailBtn" type="button">Accept Fate</button>
+            </div>
+        </div>
+    </aside>
+
+    <script>
+        "use strict";
+
+        // Playable scenario; outcomes are not campaign history until played or declared canon.
+        // Tabby roll: 1/5 - one incidental appearance in the opening.
+        // Graywatch remains dismantled. The stable work yard is outside its ruined foundations.
+        // A charcoal-clamp escape in dry wind is Vessa's account, not a solved arson inquiry.
+        // Ren and his grandmother retreat to an exposed terrace if immediate rescue is deferred.
+        // Unwarned cutters independently reach a farm, but cannot help the evacuation.
+        // All scene factories are read-only; elapsed danger advances with scenes, not a real timer.
+        const STORY_INFO = {
+            number: 3,
+            title: "The Red Wind of Raven Bay",
+            length: "Medium",
+            estimatedMinutes: 25,
+            description: "Wildfire reaches the camp below dismantled Graywatch. With Elira Vance and Thorne, choose what to carry, whom to trust, and a way to safety."
+        };
+
+        const storyCard = document.getElementById("storyCard");
+        const statusLine = document.getElementById("statusLine");
+        const restartBtn = document.getElementById("restartBtn");
+        const failOverlay = document.getElementById("failOverlay");
+        const failTitle = document.getElementById("failTitle");
+        const failText = document.getElementById("failText");
+        const undoFailBtn = document.getElementById("undoFailBtn");
+        const acceptFailBtn = document.getElementById("acceptFailBtn");
+        let state, currentScene, sceneNumber, pendingFailure, choiceSnapshot;
+
+        function freshState() {
+            return {
+                windRead: false, cutKnown: false, rollKept: false,
+                workersWarned: false, boatsReady: false, causeKnown: false,
+                vessaHelping: false, load: "none", loadLost: false,
+                packingEarly: false, renStatus: "missing", rangerStrained: false,
+                animals: "penned", scattered: false, route: "", watches: ""
+            };
+        }
+
+        function paragraph(text) { return `<p>${text}</p>`; }
+        function choice(label, action) { return { label, action }; }
+        function scene(title, kicker, narrative, choices) { return { title, kicker, narrative, choices }; }
+        function go(id) {
+            currentScene = id;
+            sceneNumber += 1;
+            renderScene();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+        function restartStory() {
+            state = freshState();
+            currentScene = "arrival";
+            sceneNumber = 1;
+            pendingFailure = null;
+            choiceSnapshot = null;
+            closeFailure();
+            renderScene();
+        }
+        function fail(title, text) {
+            pendingFailure = { title, text, snapshot: choiceSnapshot };
+            failTitle.textContent = title;
+            failText.textContent = text;
+            failOverlay.classList.remove("hidden");
+            failOverlay.setAttribute("aria-hidden", "false");
+            document.querySelector(".page-shell").inert = true;
+            undoFailBtn.focus();
+        }
+        function closeFailure() {
+            failOverlay.classList.add("hidden");
+            failOverlay.setAttribute("aria-hidden", "true");
+            document.querySelector(".page-shell").inert = false;
+        }
+        function ending(title, paragraphs) {
+            statusLine.textContent = "Story complete";
+            storyCard.innerHTML = `
+                <div class="ending">
+                    <h3 tabindex="-1">${title}</h3>
+                    ${paragraphs.map(paragraph).join("")}
+                    <div class="ending-actions">
+                        <button type="button" data-ending-action="restart">Play Again</button>
+                        <a href="index.html" style="display:inline-block;border:1px solid var(--oak);border-radius:9px;background:linear-gradient(165deg,#745336,#573a23);color:#fcfaf3;padding:8px 11px;text-decoration:none;">Story Index</a>
+                    </div>
+                </div>`;
+            storyCard.querySelector('[data-ending-action="restart"]').addEventListener("click", restartStory);
+            storyCard.querySelector("h3").focus({ preventScroll: true });
+        }
+        const scenes = {
+            arrival() {
+                return scene("Ash on the Washing", "Graywatch's coastal foothills · A dry autumn afternoon", [
+                    "The first ash settles on a child's clean shirt. A woman shakes it off, looks at the sky, and takes the washing down without folding it. Above the temporary settlement, the place where Graywatch stood is a low, broken outline. You helped bring that dangerous tower down. Nobody has built it up again.",
+                    "Captain Elira Vance meets you beside the cookhouse. Her reinstatement is still provisional; her responsibility for these displaced families is not. An east wind has driven a brush fire out of the charcoal grounds toward the coast. Between the camp and Raven Bay lie an old stone yard, a wide shingle beach, and the fishing landing. The surviving foothill road turns northeast toward Northpeak. Smoke already crosses its nearest bend.",
+                    "A silver tabby with grey eyes sits in the cook's empty bread basket. The cook lifts the whole basket onto a departing handcart, cat and all. Thorne sniffs its wheel, then turns his head toward the smoke. Elira asks you to look at the ground while she begins moving the youngest and oldest onto the camp's bare assembly yard."
+                ], [
+                    choice("Ride to the lookout and read the fire's course before choosing an escape route.", () => go("ridge")),
+                    choice("Stay with Elira and establish who is here, who is working away, and who needs help.", () => { state.rollKept = true; go("roster"); }),
+                    choice("Meet the charcoal burner coming down the slope and learn what happened above the camp.", () => go("clamp"))
+                ]);
+            },
+            ridge() {
+                return scene("The Wind Has Two Voices", "A lookout below the ruined tower", [
+                    "You leave Thorne on sound ground and climb a low outcrop well away from Graywatch's damaged foundations. From here, the fire is a line with depth behind it. Small flames have appeared ahead of the main front where sparks have landed in dry grass. A road may interrupt the grass without stopping what the wind carries.",
+                    "The main smoke leans west toward the bay. Along the low shore a cooler breath comes the other way, flattening it near the ground. A lane that looks clear from horseback could fill with smoke around the next turn. You mark the exposed stretches and the places where a hollow would hide people from one another.",
+                    "Farther northeast, an old gravel haul track joins the preserved foothill road beyond the burning bend. To the west you can see Sable Rook's fishing boats standing off the landing. You have time to send a precise warning or inspect that alternative track before returning to Elira."
+                ], [
+                    choice("Send a lookout to Sable with the camp's location and a request for people and livestock boats.", () => { state.windRead = true; state.boatsReady = true; go("gather"); }),
+                    choice("Inspect the exposed gravel track and mark its junction with the foothill road.", () => { state.windRead = true; state.cutKnown = true; go("gather"); })
+                ]);
+            },
+            roster() {
+                return scene("Names Before Bundles", "The assembly yard", [
+                    "Elira calls households rather than asking whether everyone is present. People who nodded a moment ago now remember a sister at the washing place, a grandfather behind the cookhouse, a labourer who went out before breakfast. You pair each person needing help with someone who knows their name.",
+                    "Noll Anwick, who keeps the carts, has a slate of work parties. Three cutters are on the north slope. Ren, the charcoal burner's apprentice, should be returning from his grandmother's cottage below the old orchard. The cottage stands apart from the camp, and its path cannot be seen from here.",
+                    "Elira has runners enough to call in the cutters if you make that the next priority. Noll can instead ready the light cart while he still has helpers. It will carry a useful load, but he warns you that no load is useful if people try to save everything at once."
+                ], [
+                    choice("Send the runners for the cutters and require them to report back by name.", () => { state.workersWarned = true; go("gather"); }),
+                    choice("Help Noll ready the light cart with what the families will need tonight.", () => { state.packingEarly = true; go("packing"); })
+                ]);
+            },
+            clamp() {
+                return scene("Vessa's Black Hands", "The path from the charcoal grounds", [
+                    "Vessa Durn comes down carrying an empty water pail. She has left the charcoal clamp where it stands. Its earth covering split in the wind, she says, and she was still trying to mend the first gap when smoke began rising beyond it. Her apprentice Ren had already gone to see his grandmother.",
+                    "She describes banked heat, grass left too close to the clamp, and a gust strong enough to lift glowing fragments. There is no pursuer behind her and no tale of strangers in the woods. You record what she saw without pretending it is a complete inquiry into the fire's beginning.",
+                    "Vessa knows the old quarry yard and the exposed paths between the work grounds. She also knows where the three north-slope cutters went. She asks whether you want her hands tied or working. Behind you, Elira's horn calls for the camp to assemble."
+                ], [
+                    choice("Keep Vessa beside you as a guide; questions about the fire can be answered after the evacuation.", () => { state.causeKnown = true; state.vessaHelping = true; go("gather"); }),
+                    choice("Have Vessa guide a runner to the cutters, with orders for all of them to return to Elira.", () => { state.causeKnown = true; state.workersWarned = true; go("gather"); })
+                ]);
+            },
+            gather() {
+                const choices = [];
+                if (!state.boatsReady) choices.push(choice("Send a mounted messenger to reserve Sable's boats, including a barge for the animals.", () => { state.boatsReady = true; go("shoreMessage"); }));
+                if (state.load === "none") choices.push(choice("Use the remaining preparation time to load Noll's light cart.", () => go("packing")));
+                choices.push(choice("Organize the families into named groups and call in every outlying worker.", () => { state.rollKept = true; state.workersWarned = true; go("paired"); }));
+                return scene("One More Task", "The last preparation before departure", [
+                    "The assembly yard lies on bare ground with a broad view of the slope. Elira has brought the families there, away from the timber huts. She is still wearing the old scout's coat she wore at Graywatch. This time its pockets hold children's mittens, two house keys, and a spoon somebody pressed into her hand.",
+                    state.workersWarned ? "The north-slope cutters arrive with the runner who found them. They have left their tools and can help carry people or steady animals. Vessa Durn, the charcoal burner, comes in with them." : "The north-slope cutters have not heard a direct order from the camp. Elira sends a lookout to watch their track. Vessa Durn, the charcoal burner, is here among the arrivals, but a person watching is not the same thing as a messenger reaching the men still out on the slope.",
+                    state.load !== "none" ? "Noll has the light cart ready. He has removed everything beyond the load you chose, despite three arguments and one man trying to sit on his chest of crockery." : "The cart is still empty. Its pony waits in the traces while Noll tries to make the word 'necessary' mean the same thing to twelve different people.",
+                    "A scout reports that the main fire is still beyond the upper enclosure. There is time for one more organized task while Elira finishes assembling the column. After that you must move with what is ready."
+                ], choices);
+            },
+            shoreMessage() {
+                return scene("A Message with Numbers", "The lane to the fishing landing", [
+                    "You give the messenger a count of households, a description of the people who cannot walk far, and a separate request for animal transport. The fisherwoman Sable Rook works this inlet; if she receives only 'bring boats,' she may bring exactly the wrong ones.",
+                    "The rider takes the lower lane while it remains clear. From the assembly yard you watch a white sail change its angle. A little later the messenger returns with Sable's answer: she is bringing two passenger boats and a broad livestock barge to the landing. She needs the loading kept orderly and the stone approach left open.",
+                    "Elira repeats the message so everyone hears both the promise and its limits. Boats are an option now, not an order to run for the water. A column may still need a different route if the shore lane closes before you reach it."
+                ], [choice("Join the column as the first sparks reach the empty huts.", () => go("embers"))]);
+            },
+            packing() {
+                return scene("The Weight of Tomorrow", "Noll's light cart", [
+                    "Noll lays three possible loads beside the cart. Blankets and canvas would make a night outdoors bearable. Food and water would keep people fed without sending anyone back through the smoke. Hand tools would let the camp begin again instead of waiting for charity with nothing to work with.",
+                    "There is room for one useful load with the elderly passengers Elira has assigned to the cart. People carry their own small water flasks and bread, but there is no second wagon ready. Noll refuses to hang goods from the sides where they could catch on a gate or overturn the cart.",
+                    "You see a mallet worn smooth by someone's palm and a blanket patched with a child's old dress. None of these are merely possessions to their owners. You choose what the shared cart will protect first, and tell Noll to make the choice visible so nobody undoes it behind his back."
+                ], [
+                    choice("Load blankets and canvas for the exposed night ahead.", () => { state.load = "shelter"; afterPacking(); }),
+                    choice("Load food and water, keeping the sacks low and the passengers' places clear.", () => { state.load = "provisions"; afterPacking(); }),
+                    choice("Load a small set of tools so the families can rebuild and earn again.", () => { state.load = "tools"; afterPacking(); })
+                ]);
+            },
+            paired() {
+                return scene("An Answer to Every Name", "The column takes shape", [
+                    "Each household chooses someone to answer for it, and each person unable to walk steadily is given a companion. Elira checks the answers against Noll's slate. Where the same name appears twice, you untangle the mistake now, while the people concerned can still hear you.",
+                    "The runners bring in the north-slope cutters. They have seen small fires beyond the first line of smoke and do not argue about leaving their tools. Vessa is among the people now gathered at the yard, exhausted and willing to work whether or not you have heard her account.",
+                    "Ren and his grandmother remain absent. A neighbour says the old woman sometimes refuses to leave a meal half-cooked. Elira does not smile. She puts their two names at the bottom of the slate where they cannot be mistaken for a completed household."
+                ], [choice("Keep those two names apart and bring the column toward the lower gate.", () => go("embers"))]);
+            },
+            embers() {
+                return scene("The Road Is Not a Wall", "At the lower gate", [
+                    "The fire crosses the upper road without touching it. A glowing tuft sails over the gravel, lands in a dry hedge beyond it, and becomes three separate flames. The lookout who had called the road a barrier stops speaking and runs to warn Elira.",
+                    state.windRead ? "You saw the scattered fires from the outcrop. Your warning has kept the column on the bare side of the yard, and the new flame is an obstacle you expected rather than a reason for everyone to turn at once." : "The sight overturns several people's plans at the same instant. You bring them back onto the bare yard and make Elira's next instruction the only one being shouted.",
+                    "The direct camp road is no longer a useful departure route. Beyond the lower gate, however, the wide stone work yard remains clear. From it the column can reach the shingle, or take the exposed gravel haul track toward the preserved foothill road. Graywatch's ruined foundations are fenced off above it; the work yard was cut into sound ground elsewhere.",
+                    "A neighbour catches your sleeve. Ren went to his grandmother's cottage and has not returned. Elira takes charge of moving everyone else into the open work yard. She asks you for a decision about the two missing people."
+                ], [choice("Find out which approach to the cottage remains open.", () => go("missing"))]);
+            },
+            missing() {
+                const choices = [choice("Take Thorne down the exposed orchard path and bring Ren and his grandmother yourself.", () => go("cottage"))];
+                if (state.vessaHelping && state.workersWarned) choices.push(choice("Send Vessa with the three returned cutters while you keep the main column moving.", () => { state.renStatus = "crew"; go("delegation"); }));
+                choices.push(choice("Keep the column together; mark the missing household and arrange a search from the nearest safe refuge.", () => { state.renStatus = "late"; go("departure"); }));
+                return scene("The Cottage Below the Orchard", "Two people beyond the column", [
+                    "A lookout can still see the cottage from the end of the stone yard. Smoke blows across its roof, but the exposed path behind the orchard wall has not burned. Ren is outside waving a white cloth. The grandmother has reached the back doorway and cannot manage the uneven ground unaided.",
+                    "Elira can hold the main group on the broad bare yard while a short rescue is attempted. The hut roofs above are beginning to catch; there will be no return through the camp once that happens. Thorne is calm enough to carry the old woman if you can bring her out to him.",
+                    state.vessaHelping && state.workersWarned ? "Vessa knows the back path, and the three cutters are here to help her. You can entrust the pair to them, with the stone yard as a precise meeting place." : "A rescue would need your direction. The available helpers do not know the cottage approach well enough for you to send them into the smoke without it.",
+                    "The choice has a cost either way. While you are gone, Elira must manage the whole column herself. If you keep moving with it, the missing pair will have to hold their exposed patch of ground until a search can reach them. You tell Elira exactly which responsibility you are taking."
+                ], choices);
+            },
+            cottage() {
+                return scene("A Door Too Narrow", "The back of the cottage", [
+                    "You reach Ren by the orchard wall. He has brought his grandmother into the back doorway, but she has stumbled on the threshold and will not risk another step. She is furious with him for leaving the cooking pot behind. Her fury is a comfort: she is frightened, not beyond answering.",
+                    "You leave Thorne with Ren on the bare path. A clear way runs around the low garden wall to the back door. The shorter way crosses beneath the sagging porch, where sparks have collected in the old thatch. One of its posts has already pulled away from the beam.",
+                    state.windRead ? "The lower smoke is moving against the higher plume, just as it did at the lookout. You can see the longer exposed approach clearly and judge when the next veil will pass over it." : "Smoke hides the back step in brief waves. The longer approach will keep you farther from the roof, but you will have to pause to see where you put your feet.",
+                    "Ren asks whether to run in and lift her. You tell him to stay with the horse; the old woman will need a familiar face when she is helped into the saddle."
+                ], [
+                    choice("Use the exposed way around the garden wall, giving the damaged porch room to fall.", () => { state.renStatus = "ranger"; state.rangerStrained = !state.windRead; go("homeward"); }),
+                    choice("Use the shorter approach beneath the porch to reach her before the smoke thickens.", () => fail("Beneath the Falling Eaves", "The porch beam drops as you pass under it. Ren pulls you clear from the garden side, but your shoulder is crushed against the wall and you cannot continue directing the evacuation. Elira sends helpers from the column to bring the grandmother out, and Thorne remains safe with them. The column must leave under her command while you are carried with the injured."))
+                ]);
+            },
+            homeward() {
+                return scene("An Unfamiliar Saddle", "Back to the stone yard", [
+                    "The grandmother puts a hand against your cheek to make certain you are looking at her. She wants to know whether this fine horse bites. You say Thorne has better manners than most of the people on the road, and she allows Ren to help her up.",
+                    "You lead rather than ride. Ren walks on the other side with his hand over hers, talking about ordinary things she can answer. At the edge of the yard Elira comes to meet you, then turns before her relief can become another delay. She has already made room for the old woman among Noll's passengers.",
+                    state.rangerStrained ? "The smoke has left you coughing hard enough that a long shouted command breaks in the middle. Elira can carry the orders from here; there is no virtue in pretending your voice has not failed." : "The exposed approach kept the worst of the smoke behind you. You have your voice and breath when Elira asks which way the whole column should go.",
+                    "Ren hands the white cloth back to his grandmother. It was her good table linen. She looks at the soot, then folds it carefully over her knees."
+                ], [choice("Put the rescued pair into the count and attend to the rest of the departure.", () => go("departure"))]);
+            },
+            delegation() {
+                return scene("Other Hands", "A rescue entrusted to the crew", [
+                    "You repeat the route and meeting place to Vessa, then ask her to repeat them back. She takes the cutters by the exposed orchard path. Elira watches their small figures until they reach Ren; you keep people from following them in an anxious, useless second crowd.",
+                    "The cutters bring the grandmother back in a chair with Ren beside it. Vessa comes last, carrying the white cloth that marked the cottage. Every member of the party answers when Elira calls. They have all returned, including the people you sent.",
+                    "Vessa puts the cloth down and waits as though you might now remember to arrest her. You ask her to take water, then show Noll where the haul track leaves the yard. Her account of the charcoal clamp will still be heard. So will the account of this work."
+                ], [choice("Rejoin the crew and choose what else can be brought out.", () => go("departure"))]);
+            },
+            departure() {
+                return scene("The Animals at the Gate", "Leaving the huts behind", [
+                    state.renStatus === "late" ? "Ren and his grandmother remain marked as missing. Elira sends a lookout to keep their exposed garden in view as long as the smoke permits. You have accepted that the main group must come first, and you do not let their names disappear into the total." : "Ren and his grandmother are with the main group. The old woman has a place beside the other passengers, and Ren has been given a task simple enough to do while his hands stop shaking.",
+                    "The cart pony and Thorne are already in hand. The camp's goats and two pack mules remain in the lower pen, where Noll left them to keep the departure lane clear. Their owners want to fetch every halter. Elira wants the people out of the camp before another burning roof falls.",
+                    state.workersWarned ? "The three returned cutters can take the halters and lead the animals together. It will mean unloading the last private bundles they had offered to carry, but the animals themselves can come." : "There are too few spare hands to lead the whole pen while also helping the slow walkers. Noll can open it toward the bare lower ground, or the cart's load can be left so its helpers can take the halters.",
+                    "No one proposes leaving animals locked in the path of the fire. The question is whether they leave under control, and what must be put down to make that possible."
+                ], [
+                    ...(state.workersWarned ? [choice("Give the returned cutters the halters and bring the livestock as one group.", () => { state.animals = "led"; go("fork"); })] : []),
+                    ...(state.load !== "none" ? [choice("Unload the cart's stores so its helpers can lead the livestock beside the passengers.", () => { abandonLoad(); state.animals = "led"; go("fork"); })] : []),
+                    choice("Open the pen toward the bare lower ground, keeping the available helpers with the people.", () => { state.animals = "loose"; go("fork"); })
+                ]);
+            },
+            fork() {
+                return scene("Three Ways from the Stone", "The camp burns above you", [
+                    "The first hut falls while the column stands on the old work yard. The sound is smaller than you expect. Elira looks back once. She remembers, as you do, how much people had already lost before they came to this hill.",
+                    "The yard itself is broad, bare, and open to the bay. It offers room to wait outside the damaged tower foundations, though a cold night here would be hard on the weakest. The shore lane reaches shingle well below the vegetation and above the night's high-water mark. The gravel haul track climbs northeast to a clearer stretch of the preserved foothill road.",
+                    state.boatsReady ? "Sable's reply is tucked in Elira's belt: passenger boats and a livestock barge are waiting off the landing. Reaching them would put the camp's people across the inlet before night." : "No boats have been reserved. The shingle is still usable refuge, but getting a whole camp across the inlet would require help that has not yet been called.",
+                    state.cutKnown ? "You inspected the gravel track and know where it joins the road beyond the burning bend." : state.vessaHelping ? "Vessa knows the gravel track. She can guide a scout along it while the column waits on the yard." : "The gravel track has not been checked. Before taking families onto it, someone must see whether its far end remains open."
+                ], [
+                    choice("Take the shore lane to the landing and the broad shingle.", () => go("coast")),
+                    choice("Check the gravel track and seek the road toward Northpeak.", () => go("roadScout")),
+                    choice("Keep the column on the open stone yard and prepare to endure the night there.", () => { state.route = "stone"; go("stoneYard"); })
+                ]);
+            },
+            coast() {
+                return scene("The Low White Smoke", "The lane above the landing", [
+                    "For a little way the sea is visible between every pair of fence posts. Then a low breath from the water turns the smoke into the lane, and you can see only the person in front of you. The stone verge remains clear underfoot. The danger is that a frightened household will leave it looking for easier air.",
+                    state.rollKept ? "Elira's household leaders answer in order. Each knows whom to keep close, and the column moves through the white stretch without becoming a collection of separate searches." : "Three voices call different names from different parts of the line. Without the household groups arranged earlier, you need to stop and pair people now, or accept the risk of them arriving in scattered knots.",
+                    state.rangerStrained ? "Your cough prevents you carrying instructions far. You signal to Elira, and she takes the work of calling each group forward." : "You walk near the middle so an instruction can pass in both directions without being shouted into the smoke.",
+                    "The shore is close enough to hear pebbles turning beneath small waves. Noll wants to keep the cart moving while the lane is open. The last households want time to hear their children's answers."
+                ], [
+                    choice("Halt briefly at the exposed bend, pair every household, and then move together.", () => { state.rollKept = true; go("shingle"); }),
+                    choice("Keep moving in small groups toward the visible shingle, with Elira gathering stragglers behind.", () => { state.scattered = !state.rollKept; go("shingle"); })
+                ]);
+            },
+            shingle() {
+                return scene("Room Enough for the Tide", "Raven Bay's inner shore", [
+                    "The shingle opens wider than it looked from above. Old driftwood marks the high-water line well below the strip of bare ground you choose for the people. Between that strip and the burning vegetation lies a broad band of stone. It is exposed and uncomfortable, but it gives the column somewhere to stop without being crowded against the water.",
+                    state.scattered ? "Elira arrives with the last separated households. No one in the main column has been lost, but the uncertainty has cost exhausted people a second round of panic. Noll has to name each child twice before the parents believe the count." : "The household leaders give their answers once, clearly. The count follows the column onto the shore instead of having to be invented there.",
+                    state.boatsReady ? "Sable Rook is waiting in a passenger boat beyond the stone landing. Her broad barge has room for the cart pony, Thorne, the cart, and the controlled livestock. She has left its side open for loading, with a crew ready to lead the animals aboard." : "A fishing boat lies far out on the inlet. Its crew cannot know how many people stand beneath this smoke. The abandoned net shed contains a signal cloth, but any response will take time. The shingle must be treated as tonight's refuge, not merely a queue for a rescue already promised."
+                ], [
+                    ...(state.boatsReady ? [choice("Use Sable's waiting boats to move the camp across the inlet in ordered loads.", () => { state.route = "sea"; go("embark"); })] : []),
+                    choice("Keep everyone above the tide line, signal the fishing crews, and make the shingle a refuge for the night.", () => { state.route = "shore"; go("shoreNight"); })
+                ]);
+            },
+            embark() {
+                return scene("The Last Boat Must Return", "The stone landing", [
+                    "The elderly cart passengers are helped onto seats beside Elira to await the passenger boats. Sable sends the barge first. Thorne hesitates at the hollow sound of the boards, then follows your hand to the waiting crew. The cart pony follows him. Noll's cart, cleared of passengers, and the livestock in hand go aboard under the boatmen's direction. Noll travels with them; the barge leaves before the passenger boats begin their trips.",
+                    ...(state.animals === "loose" ? ["Before the barge leaves, a few of the released goats follow their owners onto the shingle. The crew catches those that can be reached and takes them on the barge too. The remaining pen stock will still need a search on the camp side of the inlet."] : []),
+                    state.load !== "none" ? "The shared stores remain on the cart. Choosing a limited load earlier has made room for them without asking a boatman to gamble on an overloaded crossing." : "The cart holds its passengers' small belongings and little else. It takes no time to argue over goods that were already left behind.",
+                    "The passenger boats return through drifting ash. One more ordinary trip will move the last households. A frightened father asks to put them all into the larger boat now, before another ember falls on the landing. Sable points to the low freeboard with even half that number aboard. The beach behind you remains clear; the pressure comes from fear and the red sky.",
+                    "Elira waits for your word beside the people still ashore. She will carry out a hurried order as faithfully as a patient one."
+                ], [
+                    choice("Keep Sable's loading limit and wait on the clear shingle for the final trip.", () => go("landing")),
+                    choice("Put the remaining households into the larger boat at once so nobody is left on the burning side of the inlet.", () => fail("Water over the Gunwale", "The loaded boat takes water when a wave turns it at the landing. Sable's crew pulls people back onto the stones, but one passenger is badly injured and the boat becomes unusable. The remaining families must spend the night on the shingle after all. Thorne and the barge are already safe across the inlet; the harm came from an order the boatwoman had warned you against."))
+                ]);
+            },
+            landing() {
+                return scene("Across the Red Water", "The fishing station on the far shore", [
+                    "Sable's last trip reaches the opposite landing. You wait until Elira steps out before counting the boats empty. The fishing station's stone sheds stand on an open headland across a broad inlet from the burning slope. Their owners bring lamps, then see the number of children and bring every blanket they have.",
+                    "Thorne is already on dry ground with Noll and the barge crew. He presses his nose into your shoulder as though you, rather than he, had been the difficult passenger. The cart pony drinks beside him.",
+                    "The camp's old hillside glows across the water. Elira cannot see which hut is hers. She watches until somebody asks where to put a sleeping child, and then she turns her back on the glow to answer."
+                ], [choice("Make the night count and arrange the search for anyone still missing.", () => go("nightCount"))]);
+            },
+            shoreNight() {
+                return scene("A Beach Becomes a Camp", "Above the high-water line", [
+                    "You mark the usable ground with lamps from the net shed. Families settle inside that boundary, far enough above the tide and away from the vegetation that nobody has to keep guessing which edge to fear. The fisherfolk's signal goes up where it can be seen against the water.",
+                    state.boatsReady ? "You keep the families together on the shore while Sable's crews ferry water over from the fishing station. She leaves a boat standing by and arranges the full crossing for first light. Tonight the people, their baggage, Thorne, and the animals brought with the column remain with you on the shingle." : "A distant fishing crew answers the signal before dark. Their boat is too small to lift the whole camp at once, but the message reaches Sable. Her crews will bring passenger boats and a livestock barge at first light. Until then there is work enough in keeping people warm and accounted for.",
+                    state.load === "shelter" ? "The canvas and blankets from Noll's cart make this exposed place habitable. Neighbours who argued over the load in the yard now hold its corners together against the wind." : "The net shed yields a few old sailcloths. They are not enough for everyone. People share coats and sit close while Elira rotates the frailest into the little shelter available.",
+                    "Thorne stands with the cart pony near the empty shed. You loosen his tack and give him water before taking another circuit of the families. The night will be long, but it no longer has to be directionless."
+                ], [choice("Check each household and organize the next search from this refuge.", () => go("nightCount"))]);
+            },
+            roadScout() {
+                return scene("Beyond the Burning Bend", "The gravel haul track", [
+                    state.cutKnown ? "You return to the track you inspected earlier. The gravel is still bare and its far junction remains visible, beyond the smoke crossing the camp road. Your marks have survived. This is information you can use, not simply a memory of where a path ought to be." : state.vessaHelping ? "Vessa leads you and a scout along the old haul track. The far junction lies beyond the burning bend, exactly where she said it did. You check it for yourself before taking that assurance back to Elira." : "You leave the column on the bare stone yard under Elira and inspect the haul track with a scout. It reaches the preserved foothill road beyond the burning bend. The survey costs time, but finds a route that need not ask families to walk into unseen ground.",
+                    "A steep last rise is clear of burning grass, but the cart cannot climb it with both its passengers and full stores aboard. Above it, the road runs through open ground toward farms on the Northpeak side of the coast. A rider has seen that stretch clear.",
+                    state.workersWarned ? "The three cutters are available to help Noll. They can move the passengers up first, then take the limited cart load in manageable burdens while he brings the lightened vehicle." : "There are no spare carriers after the slow walkers have companions. Taking this route would mean leaving the shared cart stores at the foot of the rise.",
+                    "You bring this report back before the column moves. Elira asks for a choice between a confirmed road with a cost and the two refuges still accessible from the yard."
+                ], [
+                    choice(state.workersWarned ? "Use the cutters to help the passengers and stores up the rise, then follow the clear road." : "Leave the stores, help the passengers up the rise, and follow the clear road.", () => { state.cutKnown = true; state.route = "road"; if (!state.workersWarned) abandonLoad(); go("roadCrossing"); }),
+                    choice("Return to the shore lane instead.", () => go("coast")),
+                    choice("Keep the column on the broad stone yard for the night.", () => { state.route = "stone"; go("stoneYard"); })
+                ]);
+            },
+            roadCrossing() {
+                return scene("The Long Column", "The preserved foothill road toward Northpeak", [
+                    "The first households reach the road while the last are still below the rise. You keep them within sight instead of letting relief stretch the column into a mile of separate walks. Thorne carries the person least able to make the ascent, and you lead him until the ground becomes level.",
+                    state.workersWarned ? "The cutters bring up the cart's remaining load after the passengers. Noll follows with the light vehicle and his pony. Their early warning has turned three absent men into the difference between leaving everything and bringing a beginning with you." : "Noll's cart comes up light. The helpers take turns with the passengers, and nothing that would keep a person on the burning side of the rise is retrieved.",
+                    "At a wide clearing, a farmer meets Elira's forward scout. The farm beyond has two stone barns and a yard large enough for the animals. The road ahead is clear there; the burning woodland is behind and below the open fields. Nobody is asked to trust the darkness alone.",
+                    "Elira waits with you until the last walker reaches the clearing. The wind carries the smell of burning roofs, but it also carries a dog barking at the unfamiliar column from the farmyard. It is the first ordinary sound you have welcomed all evening."
+                ], [choice("Take the offered shelter and account for the people who reached it.", () => go("nightCount"))]);
+            },
+            stoneYard() {
+                return scene("Stone without a Roof", "The old open work yard", [
+                    "You keep everyone well away from the ruined tower's foundations and the shallow abandoned cuttings beneath them. The work yard is separate: a broad floor of bare stone, open toward the bay, with no overhanging face above the families. Scouts watch its edges and the two clear ways out. You choose it for what can be seen and checked.",
+                    "Elira sets the household groups around the places with the least smoke. People ask whether the old underground rooms might be warmer. She points toward the fence and says no. Once, she helped dig into Graywatch for a cache. She will not put these families under it now because they are cold.",
+                    state.load === "shelter" ? "Noll's canvas and blankets arrive at exactly the work they were chosen for. A child who has been shivering angrily all evening falls asleep before his mother has finished wrapping him." : "There is little shelter from the cold. Coats pass between those keeping watch and those trying to sleep. You ask for another count whenever a household changes place, so a person seeking warmth does not become a missing person.",
+                    "Thorne and the cart pony stand at the open edge with their handlers. They dislike the smell, but neither is left tied where a changing wind could trap them. The scouts report that the broad bare ground is still clear. For tonight, the camp will be the people sitting on it."
+                ], [choice("Keep the watches and make a full night count.", () => go("nightCount"))]);
+            },
+            nightCount() {
+                return scene("The Two Names at the Bottom", "The first settled count", [
+                    state.rollKept ? "Elira reads the household list that has followed you from the camp. Answers come from tired people who know why the same questions are being asked again. The main column is complete." : "You and Elira build a household list from the people present, checking each name with relatives and neighbours. It takes longer than it would have in daylight. At last every member of the main column has been accounted for.",
+                    state.renStatus === "late" ? "Ren and his grandmother are the two names without an answer. A lookout reports that they withdrew from the cottage to the bare orchard terrace when its porch began burning. The path is now obscured and cannot be safely used in the dark. You record the last confirmed place and put a rested search party under orders to leave as soon as a scout clears an approach." : state.renStatus === "crew" ? "Ren answers for himself and his grandmother. Vessa and the three cutters are here too. You make a separate note of the rescue party's return, so gratitude does not become a substitute for checking every person you sent." : "Ren's grandmother answers her own name before he can speak for her. She wants it understood that she has survived worse accommodations than these. Elira writes the answer down without arguing with its history.",
+                    state.animals === "led" ? "The goats and pack mules are counted with the cart pony and Thorne. Their owners have living stock with which to begin again." : state.route === "sea" ? "The cart pony and Thorne are safe, together with the few loose goats the barge crew caught at the landing. The pack mules and the rest of the pen stock must be searched for on the camp side when the slope can be entered." : "The cart pony and Thorne are safe. Some of the released goats have followed people to the refuge, but the pack mules and the rest of the pen stock must be searched for when the slope can be entered.",
+                    ...(!state.workersWarned ? ["The three north-slope cutters are still unreported. They were working beyond the main fire's first path, but that is a reason to send inquiries toward the farms, not to enter them as safe without an answer. Elira keeps their names apart from the completed column count."] : []),
+                    "Vessa sits where the others can see her. Whether you heard her account earlier or not, Elira makes it plain that nobody will conduct a trial around a camp lamp. The urgent questions now are about people, animals, water, and rest."
+                ], [
+                    choice("Share the remaining work among named watches, letting the exhausted sleep before dawn.", () => { state.watches = "shared"; go("dawn"); }),
+                    choice("Take the longest watch yourself and have Elira prepare an immediate request for relief.", () => { state.watches = "ranger"; go("dawn"); })
+                ]);
+            },
+            dawn() {
+                return scene("What the Morning Finds", "Dawn over Raven Bay", [
+                    "By morning the main fire has moved beyond the camp into rougher ground. Nobody treats the blackened huts as safe to enter. Scouts inspect approaches from the open side, and Elira keeps the families at their refuge while the first search goes out.",
+                    state.renStatus === "late" ? "The search finds Ren and his grandmother on the bare orchard terrace the lookout named. They are alive, sleepless, and too hoarse to greet the party. Ren has given her his coat and spent the night afraid she would stop answering. They are brought to the refuge and handed into care before anyone goes looking for property. The delay has left a cost that the final count cannot hide." : "The first search can concentrate on checking the work grounds and finding stray animals. Ren stays with his grandmother while she sleeps. Nobody from the main column or their household remains unaccounted for.",
+                    state.animals === "loose" ? "Searchers bring in the pack mules and most of the goats from the lower bare ground. Two goats cannot be found. You mark that loss with their owner's name; to a household starting again, it is not a small footnote." : "The led animals are restless and hungry, but all remain in hand. Noll begins arranging fodder before he asks about his own hut.",
+                    ...(!state.workersWarned ? ["Word also reaches Elira from an outlying farm: the three north-slope cutters saw the fire and withdrew there by their own route. All three are alive. Their absence cost you helping hands, and it has cost them a night of wondering where the rest of the camp went."] : []),
+                    state.watches === "shared" ? "The shared watches have left enough rested people to carry out the morning's work. Elira has slept for a short while, which she admits only when you point out the blanket still over her shoulder." : "Your long watch has bought Elira time to finish the relief request. A rider is already carrying it toward Brackenwald. You are too tired to lead another search safely, and accept the place somebody makes for you beside a wall.",
+                    "Elira lays the completed count beside the list of needs. For once, she does not begin with the ruins. She asks where you will tell Aldric the people of Graywatch spent the night."
+                ], [choice("Finish the account of the evacuation and the work that remains.", () => finishStory(state.route))]);
+            }
+        };
+
+        function afterPacking() {
+            // A cart packed during the opening still leaves the shared preparation turn.
+            if (state.packingEarly) {
+                state.packingEarly = false;
+                go("gather");
+            } else {
+                go("embers");
+            }
+        }
+        function abandonLoad() {
+            if (state.load !== "none") state.loadLost = true;
+            state.load = "none";
+        }
+
+        function finishStory(method) {
+            const routes = {
+                sea: ["The Bay between Them and the Fire", "By daylight the fishing station has become a crowded village. Sable's boats bring messages and borrowed stores across the inlet, while the livestock barge lies quiet beside the landing. The families escaped the long exposed night because a precise warning reached the boat crews in time. Elira names those crews in her report, along with the people who waited for the boats to make their safe return trips."],
+                road: ["A Road Still Leading Somewhere", "The Northpeak-side farms open their barns for another night. People who were strangers yesterday begin sorting sleeping places and work they can share. The preserved foothill road has carried a new use for its existence: a whole column away from the hill that burned. Elira sends thanks ahead along it, then begins the slower task of deciding where these families can live."],
+                stone: ["A Circle of Unburned Stone", "The work yard is still bare stone when the sun reaches it. People slept badly, but they slept above ground and within a count that held. Graywatch's ruined foundations remain fenced off; no old chamber has been made to carry another desperate hope. Elira leads the first households toward shelter only after scouts return with a clear route."],
+                shore: ["The Long Shore", "Sable's passenger boats and livestock barge reach the shingle in the morning. The frailest people cross first. The remaining families follow in the passenger boats, while the barge carries the cart, Thorne, and the other animals. The exposed night has left everyone stiff and short-tempered, but the tide stayed below the ground you chose. What was a temporary refuge becomes an empty strip of beach again as the last household leaves it."]
+            };
+            const [title, resolution] = routes[method];
+            const people = state.renStatus === "late"
+                ? "Ren and his grandmother came out with the morning search. Both need rest and care after their night outside. You report the delay as your decision, made to keep the main column moving; you do not let the relief of finding them alive erase what it required of them."
+                : state.renStatus === "crew"
+                    ? "Ren and his grandmother were brought out by Vessa and the cutters you entrusted with the task. Their rescue belongs to those hands as much as to your order. Elira records it beside Vessa's account of the fire, without using either account to cancel the other."
+                    : "Ren's grandmother remembers Thorne more fondly than she remembers the evacuation. She asks that somebody find him an apple when there are apples to spare. You accept the request as a useful sign that she is beginning to think beyond the next hour.";
+            let stores;
+            if (state.load === "shelter") stores = "The saved blankets and canvas gave the families shelter immediately. Food and tools must still be requested, but children did not have to spend the whole night wrapped only in the coats adults could spare.";
+            else if (state.load === "provisions") stores = "Noll distributes the saved food and water against the household count. Shelter and replacement tools are still needed, but nobody has to begin the next day's work hungry because the shared stores burned in an empty hut.";
+            else if (state.load === "tools") stores = "The tools from the light cart are laid out on a borrowed blanket. Their owners will still need provisions and lasting shelter, but the mallet, saws, and spades offer a way to earn and build without waiting for every object to be given back to them.";
+            else stores = state.loadLost ? "The shared cart stores were left behind so people and animals could use the available hands and route. Elira lists exactly what must be replaced. The decision bought movement at the price of a harder beginning, and both sides of that account go to Aldric." : "No shared load of stores came out with the column. The families kept what they could carry, and the relief request begins with food, blankets, and tools. There will be work for Brackenwald after the smoke has ceased to be interesting.";
+            const animals = state.animals === "led"
+                ? "Thorne, the cart pony, the pack mules, and the goats all survived under their handlers' care. Their next work will be carrying supplies toward the families rather than away from the flames."
+                : "Thorne and the cart pony remained with the column. The released mules were recovered with most of the goats; two goats remain lost. Their owner is entered on the relief list instead of being told to be grateful that the loss was not worse.";
+            const cause = state.causeKnown
+                ? "Your report distinguishes Vessa's account of the split charcoal clamp from facts still needing examination. There is no invented saboteur to make the fire easier to understand. The placement of the clamps, the dry ground, and the warnings given before work continued will all need honest answers."
+                : "The fire's exact beginning still requires examination. Vessa is available to give her account, and the charcoal grounds will be inspected when they can be entered safely. You send no confident accusation ahead of that work.";
+            const close = "Elira closes the list. She once searched beneath Graywatch for something that might give her people a future. This morning she looks at the people themselves before looking toward the broken hill. You take Thorne's reins, and for a while neither of you speaks over the sound of the bay.";
+            ending(title, [resolution, people, stores, animals, cause, close]);
+        }
+
+        function renderScene() {
+            const data = scenes[currentScene]();
+            statusLine.textContent = `Scene ${sceneNumber} · ${STORY_INFO.length}`;
+            storyCard.innerHTML = `
+                <h2 tabindex="-1">${data.title}</h2>
+                <div class="scene-kicker">${data.kicker}</div>
+                <div class="narrative">${data.narrative.map(paragraph).join("")}</div>
+                <hr>
+                <ul class="option-list">${data.choices.map((item, index) => `
+                    <li><button class="option-btn" type="button" data-choice="${index}">${item.label}</button></li>`).join("")}
+                </ul>`;
+            storyCard.querySelectorAll("[data-choice]").forEach(button => {
+                button.addEventListener("click", () => {
+                    if (pendingFailure) return;
+                    choiceSnapshot = { state: structuredClone(state), scene: currentScene, sceneNumber };
+                    data.choices[Number(button.dataset.choice)].action();
+                    if (!pendingFailure) choiceSnapshot = null;
+                });
+            });
+            if (sceneNumber > 1) storyCard.querySelector("h2").focus({ preventScroll: true });
+        }
+
+        restartBtn.addEventListener("click", () => {
+            if (window.confirm("Restart this story from the beginning?")) restartStory();
+        });
+        undoFailBtn.addEventListener("click", () => {
+            const failed = pendingFailure;
+            pendingFailure = null;
+            if (failed && failed.snapshot) {
+                state = failed.snapshot.state;
+                currentScene = failed.snapshot.scene;
+                sceneNumber = failed.snapshot.sceneNumber;
+            }
+            choiceSnapshot = null;
+            closeFailure();
+            renderScene();
+        });
+        acceptFailBtn.addEventListener("click", () => {
+            const accepted = pendingFailure;
+            if (!accepted) return;
+            pendingFailure = null;
+            choiceSnapshot = null;
+            closeFailure();
+            ending(accepted.title, [accepted.text, "You can begin again and choose another course."]);
+        });
+        failOverlay.addEventListener("click", event => {
+            if (event.target === failOverlay) undoFailBtn.click();
+        });
+        document.addEventListener("keydown", event => {
+            if (!pendingFailure) return;
+            if (event.key === "Escape") undoFailBtn.click();
+            if (event.key === "Tab") {
+                event.preventDefault();
+                (document.activeElement === undoFailBtn ? acceptFailBtn : undoFailBtn).focus();
+            }
+        });
+        restartStory();
+
+    </script>
+</body>
+</html>
